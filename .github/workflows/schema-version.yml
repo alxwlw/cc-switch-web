@@ -1,32 +1,34 @@
-name: Close Schema Version PRs
+name: Check Schema Version
 
+# pull_request, not pull_request_target: GitHub blocks pull_request_target in public repositories
+# by default, and a workflow on that event fails at startup. The token of a pull request from a
+# fork is read-only under pull_request, so the job cannot close the pull request: it fails
+# instead, and the annotation says why.
 on:
-  pull_request_target:
-    types: [opened]
+  pull_request:
+    types: [opened, synchronize, reopened]
 
 permissions:
-  pull-requests: write
+  contents: read
+  pull-requests: read
 
 jobs:
-  close:
+  check:
     if: |
       github.event.pull_request.author_association != 'OWNER' &&
       github.event.pull_request.author_association != 'COLLABORATOR'
     runs-on: ubuntu-latest
     steps:
-      - name: Close if SCHEMA_VERSION is changed
+      - name: Fail if SCHEMA_VERSION is changed
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number }}
-          BODY: |
-            Thanks for your contribution!
-
-            This PR changes the database version `SCHEMA_VERSION`. Migrations can't be rolled back once released, and parallel PRs claiming the same version number conflict with each other, so the version is assigned by maintainers and PRs like this are closed automatically (see the [contributing guide](https://github.com/alxwlw/cc-switch-web/blob/main/CONTRIBUTING.md)). This is not a judgement on your idea.
-
-            If your change really needs a schema change, please reply below, mention the maintainer (`@alxwlw`) and explain why; we'll reopen it if appropriate.
         run: |
-          gh api "repos/$GH_REPO/pulls/$PR/files" --paginate --jq '.[].patch' \
-            | grep -qE '^\+.*const SCHEMA_VERSION' || exit 0
+          # The patches go to a variable first: grep -q in a pipe can end gh with SIGPIPE, and
+          # under pipefail a match would read as no match.
+          patches=$(gh api "repos/$GH_REPO/pulls/$PR/files" --paginate --jq '.[].patch // empty')
+          grep -qE '^\+.*const SCHEMA_VERSION' <<<"$patches" || exit 0
 
-          gh pr close "$PR" --comment "$BODY"
+          echo "::error title=SCHEMA_VERSION is set by maintainers::This pull request changes the database version SCHEMA_VERSION. Migrations can't be rolled back once released, and parallel pull requests claiming the same version number conflict with each other, so the version is assigned by maintainers (see CONTRIBUTING.md). Revert the change, or explain in the pull request why it needs a schema change and mention the maintainer."
+          exit 1

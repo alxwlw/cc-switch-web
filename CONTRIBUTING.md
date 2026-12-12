@@ -105,10 +105,10 @@ commits: review the result, run the tests, commit and open a pull request.
 - Update `docs/deploy.md` when installation or deployment changes, and `CHANGELOG.md` for a
   user-visible change.
 - Commit messages follow Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`).
-- Leave the database version to maintainers: do not change `SCHEMA_VERSION`. A pull request from
-  a non-collaborator that adds a `const SCHEMA_VERSION` line is closed automatically
-  (`.github/workflows/schema-version.yml`). If your change needs a schema change, explain why in
-  the pull request and mention the maintainer (`@alxwlw`); it is reopened if appropriate.
+- Leave the database version to maintainers: do not change `SCHEMA_VERSION`. In a pull request
+  from a non-collaborator, a line that adds `const SCHEMA_VERSION` fails the `Check Schema Version`
+  check (`.github/workflows/schema-version.yml`). If your change needs a schema change, explain
+  why in the pull request and mention the maintainer (`@alxwlw`).
 - A change that is not about the web console but about the desktop app belongs upstream.
 
 By contributing you agree that your contribution is licensed under the [MIT License](LICENSE).
