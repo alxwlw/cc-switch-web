@@ -73,7 +73,9 @@ function openAdvancedOptions() {
   );
 }
 
-describe("PiProviderForm", () => {
+// These tests render the whole form and type into it: 1–1.6 s each on an idle machine, more than
+// the default 5 s when the machine is busy with other work.
+describe("PiProviderForm", { timeout: 20_000 }, () => {
   beforeEach(() => {
     Element.prototype.scrollIntoView = vi.fn();
   });

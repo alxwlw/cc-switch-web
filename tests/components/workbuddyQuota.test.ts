@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { TFunction } from "i18next";
 import type { WorkBuddyQuota } from "@/lib/api/auth";
 import { workbuddyCardLines } from "@/components/providers/workbuddyQuota";
@@ -148,6 +148,16 @@ describe("workbuddyExpiryLine", () => {
     list: typeof expiries | undefined,
     patch: Partial<WorkBuddyQuota> = {},
   ) => quota({ snapshot: { ...snapshot, expiries: list }, ...patch });
+
+  // workbuddyQuotaState reads the system clock: the clock is pinned to the time of the fixture,
+  // or the dated credits expire for real and the expiry row disappears.
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(now);
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
 
   it("writes the earliest date as the second card line and lists every date", () => {
     const lines = workbuddyCardLines(
