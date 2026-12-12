@@ -1,12 +1,14 @@
 name: site docs
 
-# A pull request that changes a Markdown file builds the site with the documents of that pull
-# request (job check); a push to main that changes a file of the docs map calls the deploy hook
-# of the site (job rebuild). The push.paths list repeats the files of this product in the product
-# map of the site (the products module in the lib directory of alxwlw/alxwlw-com), with the images
-# they show and the workflow itself: a map file missing from this list does not rebuild the site.
+# A pull request to main that changes a Markdown file builds the site with the documents of that
+# pull request (job check); a push to main that changes a file of the docs map calls the deploy
+# hook of the site (job rebuild). The push.paths list repeats the files of this product in the
+# product map of the site (the products module in the lib directory of alxwlw/alxwlw-com), with
+# the images they show and the workflow itself: a map file missing from this list does not
+# rebuild the site.
 on:
   pull_request:
+    branches: [main]
     paths:
       - "**.md"
       - "assets/web/**"

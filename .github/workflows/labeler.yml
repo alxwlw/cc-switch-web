@@ -1,7 +1,10 @@
 name: Label PRs
 
+# pull_request, not pull_request_target: GitHub blocks pull_request_target in public repositories
+# by default, and a workflow on that event fails at startup. Under pull_request the token of a
+# pull request from this repository can still write labels.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened]
 
 permissions:
@@ -10,6 +13,9 @@ permissions:
 
 jobs:
   label:
+    # The token of a pull request from a fork is read-only under pull_request: the job is
+    # skipped there instead of failing.
+    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
       - uses: actions/labeler@v5
