@@ -52,7 +52,7 @@ sudo -u tester -H bash -c "$cmd >>'$LOG' 2>&1 &"
 # 4. wait up to 60 s for the version we installed
 ok=0
 for _ in $(seq 1 60); do
-  if curl -fsS --max-time 2 "http://127.0.0.1:$PORT/api/health" 2>/dev/null | grep -q '"status":"ok"'; then
+  if grep -q '"status":"ok"' <<<"$(curl -fsS --max-time 2 "http://127.0.0.1:$PORT/api/health" 2>/dev/null)"; then
     ok=1
     break
   fi
